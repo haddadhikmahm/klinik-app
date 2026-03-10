@@ -10,35 +10,36 @@ use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
+    public function home()
+    {
+        if (auth()->user()->hasRole('dokter')) {
+            return redirect()->route('examinations.index');
+        }
+        return view('home');
+    }
+
     public function index(Request $request)
     {
         $month = $request->get('month', Carbon::now()->month);
         $year = $request->get('year', Carbon::now()->year);
 
-        $pendapatan = Transaction::whereMonth('created_at', $month)
-            ->whereYear('created_at', $year)
+        $pendapatan = Transaction::whereDate('created_at', Carbon::today())
             ->where('payment_status', 'paid')
             ->sum('grand_total');
 
-        $pengeluaranKlinik = Expenditure::whereMonth('date', $month)
-            ->whereYear('date', $year)
-            ->sum('amount');
-            
-        $pengeluaranGaji = Salary::whereMonth('payment_date', $month)
-            ->whereYear('payment_date', $year)
-            ->sum('net_salary');
-
-        $totalPengeluaran = $pengeluaranKlinik + $pengeluaranGaji;
+        $totalPasien = \App\Models\Patient::count();
         
-        $labaBersi = $pendapatan - $totalPengeluaran;
+        $antreanHariIni = \App\Models\Appointment::whereDate('appointment_date', Carbon::today())->count();
+        
+        $antreanApotek = \App\Models\Appointment::whereDate('appointment_date', Carbon::today())
+            ->where('status', 'pharmacy')
+            ->count();
 
-        return response()->json([
-            'periode' => "$year-$month",
+        return view('dashboard', [
             'pendapatan' => $pendapatan,
-            'pengeluaran_operasional' => $pengeluaranKlinik,
-            'pengeluaran_gaji' => $pengeluaranGaji,
-            'total_pengeluaran' => $totalPengeluaran,
-            'laba_bersih' => $labaBersi
+            'total_pasien' => $totalPasien,
+            'antrean_hari_ini' => $antreanHariIni,
+            'antrean_apotek' => $antreanApotek
         ]);
     }
 }

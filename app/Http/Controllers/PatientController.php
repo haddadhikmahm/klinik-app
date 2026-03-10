@@ -9,7 +9,8 @@ class PatientController extends Controller
 {
     public function index()
     {
-        return response()->json(Patient::all());
+        $patients = Patient::latest()->paginate(10);
+        return view('patients.index', compact('patients'));
     }
 
     public function store(Request $request)

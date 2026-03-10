@@ -14,6 +14,7 @@ class SickNote extends Model
 
     protected $fillable = [
         'medical_record_id',
+        'note_number',
         'start_date',
         'end_date',
         'duration_days',

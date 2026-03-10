@@ -9,6 +9,12 @@ use Illuminate\Support\Facades\DB;
 
 class TransactionController extends Controller
 {
+    public function index()
+    {
+        $transactions = Transaction::with(['appointment.patient'])->latest()->paginate(10);
+        return view('transactions.index', compact('transactions'));
+    }
+
     public function store(Request $request, Appointment $appointment)
     {
         if ($appointment->status !== 'pharmacy') {

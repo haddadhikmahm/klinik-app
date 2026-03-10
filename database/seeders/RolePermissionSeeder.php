@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\Permission;
-use App\Models\Role;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Illuminate\Database\Seeder;
 
 class RolePermissionSeeder extends Seeder
@@ -16,94 +16,74 @@ class RolePermissionSeeder extends Seeder
         // Create permissions
         $permissions = [
             // Patient Management
-            ['name' => 'view_patients', 'display_name' => 'Lihat Data Pasien'],
-            ['name' => 'create_patients', 'display_name' => 'Tambah Pasien Baru'],
-            ['name' => 'edit_patients', 'display_name' => 'Edit Data Pasien'],
-            ['name' => 'delete_patients', 'display_name' => 'Hapus Data Pasien'],
+            'view_patients',
+            'create_patients',
+            'edit_patients',
+            'delete_patients',
 
             // Appointment Management
-            ['name' => 'view_appointments', 'display_name' => 'Lihat Antrean'],
-            ['name' => 'create_appointments', 'display_name' => 'Buat Antrean'],
-            ['name' => 'edit_appointments', 'display_name' => 'Edit Antrean'],
+            'view_appointments',
+            'create_appointments',
+            'edit_appointments',
 
             // Medical Records
-            ['name' => 'view_medical_records', 'display_name' => 'Lihat Rekam Medis'],
-            ['name' => 'create_medical_records', 'display_name' => 'Buat Rekam Medis'],
-            ['name' => 'edit_medical_records', 'display_name' => 'Edit Rekam Medis'],
+            'view_medical_records',
+            'create_medical_records',
+            'edit_medical_records',
 
             // Prescriptions
-            ['name' => 'view_prescriptions', 'display_name' => 'Lihat Resep'],
-            ['name' => 'create_prescriptions', 'display_name' => 'Buat Resep'],
-            ['name' => 'edit_prescriptions', 'display_name' => 'Edit Resep'],
+            'view_prescriptions',
+            'create_prescriptions',
+            'edit_prescriptions',
 
             // Medicines
-            ['name' => 'view_medicines', 'display_name' => 'Lihat Daftar Obat'],
-            ['name' => 'create_medicines', 'display_name' => 'Tambah Obat'],
-            ['name' => 'edit_medicines', 'display_name' => 'Edit Obat'],
-            ['name' => 'delete_medicines', 'display_name' => 'Hapus Obat'],
+            'view_medicines',
+            'create_medicines',
+            'edit_medicines',
+            'delete_medicines',
 
             // Transactions
-            ['name' => 'view_transactions', 'display_name' => 'Lihat Transaksi'],
-            ['name' => 'create_transactions', 'display_name' => 'Buat Transaksi'],
-            ['name' => 'edit_transactions', 'display_name' => 'Edit Transaksi'],
+            'view_transactions',
+            'create_transactions',
+            'edit_transactions',
 
             // Finance Reports
-            ['name' => 'view_finance_reports', 'display_name' => 'Lihat Laporan Keuangan'],
-            ['name' => 'view_expenditures', 'display_name' => 'Lihat Pengeluaran'],
-            ['name' => 'create_expenditures', 'display_name' => 'Tambah Pengeluaran'],
+            'view_finance_reports',
+            'view_expenditures',
+            'create_expenditures',
 
             // Payroll
-            ['name' => 'view_salaries', 'display_name' => 'Lihat Data Gaji'],
-            ['name' => 'create_salaries', 'display_name' => 'Buat Gaji Bulanan'],
-            ['name' => 'view_attendances', 'display_name' => 'Lihat Absensi'],
-            ['name' => 'edit_attendances', 'display_name' => 'Edit Absensi'],
+            'view_salaries',
+            'create_salaries',
+            'view_attendances',
+            'edit_attendances',
 
             // User & Role Management
-            ['name' => 'view_users', 'display_name' => 'Lihat Daftar Pengguna'],
-            ['name' => 'create_users', 'display_name' => 'Tambah Pengguna'],
-            ['name' => 'edit_users', 'display_name' => 'Edit Pengguna'],
-            ['name' => 'delete_users', 'display_name' => 'Hapus Pengguna'],
-            ['name' => 'manage_roles', 'display_name' => 'Kelola Role & Permission'],
+            'view_users',
+            'create_users',
+            'edit_users',
+            'delete_users',
+            'manage_roles',
 
             // Audit
-            ['name' => 'view_activity_logs', 'display_name' => 'Lihat Activity Log'],
+            'view_activity_logs',
         ];
 
         foreach ($permissions as $permission) {
-            Permission::create($permission);
+            Permission::firstOrCreate(['name' => $permission]);
         }
 
         // Create roles
-        $adminRole = Role::create([
-            'name' => 'admin',
-            'display_name' => 'Administrator',
-            'description' => 'Full access to all features',
-        ]);
-
-        $dokterRole = Role::create([
-            'name' => 'dokter',
-            'display_name' => 'Dokter',
-            'description' => 'Can view patients, create medical records, and prescribe medicines',
-        ]);
-
-        $kasirRole = Role::create([
-            'name' => 'kasir',
-            'display_name' => 'Kasir',
-            'description' => 'Can manage appointments, transactions, and pharmacy',
-        ]);
-
-        $perawatRole = Role::create([
-            'name' => 'perawat',
-            'display_name' => 'Perawat',
-            'description' => 'Can view appointments and assist with patient care',
-        ]);
+        $adminRole = Role::firstOrCreate(['name' => 'admin']);
+        $dokterRole = Role::firstOrCreate(['name' => 'dokter']);
+        $kasirRole = Role::firstOrCreate(['name' => 'kasir']);
+        $perawatRole = Role::firstOrCreate(['name' => 'perawat']);
 
         // Assign permissions to Admin (All permissions)
-        $adminPermissions = Permission::all()->pluck('id')->toArray();
-        $adminRole->permissions()->attach($adminPermissions);
+        $adminRole->syncPermissions(Permission::all());
 
         // Assign permissions to Dokter
-        $dokterPermissions = Permission::whereIn('name', [
+        $dokterRole->syncPermissions([
             'view_patients',
             'view_appointments',
             'view_medical_records',
@@ -113,11 +93,10 @@ class RolePermissionSeeder extends Seeder
             'create_prescriptions',
             'edit_prescriptions',
             'view_medicines',
-        ])->pluck('id')->toArray();
-        $dokterRole->permissions()->attach($dokterPermissions);
+        ]);
 
         // Assign permissions to Kasir
-        $kasirPermissions = Permission::whereIn('name', [
+        $kasirRole->syncPermissions([
             'view_patients',
             'create_appointments',
             'view_appointments',
@@ -128,15 +107,13 @@ class RolePermissionSeeder extends Seeder
             'create_transactions',
             'edit_transactions',
             'view_prescriptions',
-        ])->pluck('id')->toArray();
-        $kasirRole->permissions()->attach($kasirPermissions);
+        ]);
 
         // Assign permissions to Perawat
-        $perawatPermissions = Permission::whereIn('name', [
+        $perawatRole->syncPermissions([
             'view_patients',
             'view_appointments',
-        ])->pluck('id')->toArray();
-        $perawatRole->permissions()->attach($perawatPermissions);
+        ]);
 
         echo "✅ Roles and permissions created successfully!\n";
     }
